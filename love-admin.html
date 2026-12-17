@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Season of Love - Admin</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Poppins','Montserrat',Arial,sans-serif; background:#0A1F44; color:#fff; padding:16px; }
+  h1 { color:#D4AF37; font-size:20px; margin-bottom:14px; }
+  h2 { color:#D4AF37; font-size:16px; margin:20px 0 8px; }
+  .card { background:#102a5c; border:1px solid #D4AF37; border-radius:12px; padding:14px; margin-bottom:12px; }
+  input { width:100%; padding:12px; border-radius:8px; border:none; margin-bottom:10px; }
+  .btn { background:#D4AF37; color:#0A1F44; font-weight:800; padding:10px 14px; border:none; border-radius:8px; margin-right:6px; margin-top:6px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { border-bottom:1px solid rgba(212,175,55,.2); padding:6px 4px; text-align:left; }
+  th { color:#D4AF37; }
+  .row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 0; border-bottom:1px solid rgba(212,175,55,.2); font-size:13px; }
+  .pill { background:#D4AF37; color:#0A1F44; font-weight:700; padding:4px 10px; border-radius:20px; font-size:11px; }
+  .reject { background:#ff6b6b; color:#fff; }
+  .refresh { float:right; }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>Season of Love - Admin</h1>
+  <div class="card">
+    <input type="password" id="keyInput" placeholder="Admin password">
+    <button class="btn" onclick="load()">Login</button>
+  </div>
+  <div id="content"></div>
+</div>
+
+<script>
+function getKey() { return document.getElementById('keyInput').value.trim(); }
+
+async function load() {
+  const key = getKey();
+  sessionStorage.setItem('love_admin_key', key);
+  const res = await fetch('/api/love-admin?key=' + encodeURIComponent(key));
+  const d = await res.json();
+  if (!d.success) {
+    document.getElementById('content').innerHTML = '<p style="color:#ff8080;">Wrong password or error.</p>';
+    return;
+  }
+  render(d);
+}
+
+function render(d) {
+  let html = '<button class="btn refresh" onclick="load()">Refresh</button>';
+
+  html += `<h2>Participants (${d.users.length})</h2><div class="card"><table><tr><th>Name</th><th>Code</th><th>WhatsApp</th><th>Points</th><th>Biz</th></tr>`;
+  d.users.forEach(u => {
+    html += `<tr><td>${u.name}</td><td>${u.ref_code}</td><td>${u.whatsapp}</td><td>${u.total_points}</td><td>${u.has_business ? (u.business_name||'Yes') : '-'}</td></tr>`;
+  });
+  html += '</table></div>';
+
+  html += `<h2>Pending Follow Proofs (${d.proofs.length})</h2>`;
+  if (d.proofs.length === 0) html += '<div class="card">None pending.</div>';
+  d.proofs.forEach(p => {
+    html += `<div class="card row">
+      <span>${p.ref_code} - ${p.type} ${p.screenshot_url ? `(<a href="${p.screenshot_url}" target="_blank" style="color:#D4AF37;">view</a>)` : ''}</span>
+      <span>
+        <button class="btn" onclick="act('approve_proof', ${p.id})">Approve (+5pt)</button>
+        <button class="btn reject" onclick="act('reject_proof', ${p.id})">Reject</button>
+      </span>
+    </div>`;
+  });
+
+  html += `<h2>Pending Hires (${d.hires.length})</h2>`;
+  if (d.hires.length === 0) html += '<div class="card">None pending.</div>';
+  d.hires.forEach(h => {
+    html += `<div class="card row">
+      <span>${h.ref_code} - ${h.customer_name || ''} (${h.service_booked || ''})</span>
+      <button class="btn" onclick="act('confirm_hire', ${h.id})">Confirm (+50pt)</button>
+    </div>`;
+  });
+
+  html += `<h2>Pending Prizes to Send (${d.prizes.length})</h2>`;
+  if (d.prizes.length === 0) html += '<div class="card">None pending.</div>';
+  d.prizes.forEach(p => {
+    html += `<div class="card row">
+      <span>${p.ref_code} - ${p.prize_name}</span>
+      <button class="btn" onclick="act('mark_prize_sent', ${p.id})">Mark Sent</button>
+    </div>`;
+  });
+
+  document.getElementById('content').innerHTML = html;
+}
+
+async function act(action, id) {
+  const key = sessionStorage.getItem('love_admin_key');
+  await fetch('/api/love-admin', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ key, action, id })
+  });
+  load();
+}
+
+const savedKey = sessionStorage.getItem('love_admin_key');
+if (savedKey) { document.getElementById('keyInput').value = savedKey; load(); }
+</script>
+</body>
+</html>
