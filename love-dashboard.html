@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Season of Love Dashboard | HMV</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Poppins','Montserrat',Arial,sans-serif; background:#0A1F44; color:#fff; }
+  .wrap { max-width:600px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { color:#D4AF37; font-size:24px; text-align:center; margin-bottom:4px; }
+  .sub { text-align:center; opacity:.8; margin-bottom:20px; font-size:14px; }
+  .card { background:#102a5c; border:1px solid #D4AF37; border-radius:14px; padding:18px; margin-bottom:16px; }
+  .points { font-size:42px; color:#D4AF37; font-weight:800; text-align:center; }
+  .label { text-align:center; opacity:.8; font-size:13px; margin-bottom:10px; }
+  .stat-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(212,175,55,.2); font-size:14px; }
+  .level { display:flex; align-items:center; gap:10px; padding:8px 0; font-size:14px; }
+  .tick { font-weight:800; }
+  .done { color:#7CFF9E; }
+  .pending { color:#999; }
+  .gold-box { background:#D4AF37; color:#0A1F44; text-align:center; font-weight:700; padding:12px; border-radius:10px; margin-top:14px; word-break:break-all; }
+  .share-row { display:flex; gap:10px; margin-top:14px; }
+  .share-row a, .share-row button { flex:1; background:#fff; color:#0A1F44; font-weight:700; padding:12px; border-radius:8px; border:none; text-align:center; text-decoration:none; font-size:13px; }
+  .error { text-align:center; padding:40px 20px; }
+  input { width:100%; padding:12px; border-radius:8px; border:none; margin-bottom:10px; }
+  .btn { display:block; width:100%; background:#D4AF37; color:#0A1F44; font-weight:800; padding:14px; border:none; border-radius:10px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">Loading...</div>
+
+<script>
+function getCode() {
+  const p = new URLSearchParams(window.location.search);
+  return (p.get('code') || '').toUpperCase();
+}
+
+function renderLookup() {
+  document.getElementById('app').innerHTML = `
+    <h1>My Dashboard</h1>
+    <div class="sub">Enter the referral code you got when you joined</div>
+    <div class="card">
+      <input type="text" id="codeInput" placeholder="e.g. AMAKA123">
+      <button class="btn" onclick="goToCode()">View My Stats</button>
+    </div>
+  `;
+}
+
+function goToCode() {
+  const code = document.getElementById('codeInput').value.trim().toUpperCase();
+  if (code) window.location.href = '/love-dashboard.html?code=' + code;
+}
+
+async function loadDashboard(code) {
+  try {
+    const res = await fetch('/api/love-dashboard?code=' + encodeURIComponent(code));
+    const d = await res.json();
+    if (!d.success) {
+      document.getElementById('app').innerHTML = `<div class="error">Code not found. <br><br><button class="btn" onclick="renderLookup()">Try Again</button></div>`;
+      return;
+    }
+    const link = 'https://healingzion.net/?ref=' + d.ref_code;
+    const msg = encodeURIComponent('Join HMV Season of Love and win real prizes! ' + link);
+    document.getElementById('app').innerHTML = `
+      <h1>Hi ${d.name}!</h1>
+      <div class="sub">Your Season of Love Dashboard</div>
+      <div class="card">
+        <div class="points">${d.total_points}</div>
+        <div class="label">Total Points</div>
+        <div class="stat-row"><span>Clicks on your link</span><span>${d.clicks}</span></div>
+        <div class="stat-row"><span>People who joined through you</span><span>${d.referrals}</span></div>
+        <div class="stat-row"><span>Hires/bookings through you</span><span>${d.hires}</span></div>
+      </div>
+      <div class="card">
+        <div class="level"><span class="tick ${d.clicks >= 1 ? 'done' : 'pending'}">${d.clicks >= 1 ? '✔' : '○'}</span> Level 1: 1 Click - ₦1,000 Airtime</div>
+        <div class="level"><span class="tick ${d.total_points >= 5 ? 'done' : 'pending'}">${d.total_points >= 5 ? '✔' : '○'}</span> Level 2: 5 Points - 1GB Data</div>
+        <div class="level"><span class="tick ${d.referrals >= 5 ? 'done' : 'pending'}">${d.referrals >= 5 ? '✔' : '○'}</span> Level 3: 5 Joins - Free Consultation/Facial</div>
+        <div class="level"><span class="tick ${d.hires >= 1 ? 'done' : 'pending'}">${d.hires >= 1 ? '✔' : '○'}</span> Level 4: 1 Hire - Grand Prize Qualifier</div>
+      </div>
+      <div class="card">
+        <div class="label" style="margin-bottom:0;">Your Personal Link</div>
+        <div class="gold-box">${link}</div>
+        <div class="share-row">
+          <a href="https://wa.me/?text=${msg}" target="_blank">Share WhatsApp</a>
+          <button onclick="navigator.clipboard.writeText('${link}').then(()=>alert('Copied!'))">Copy Link</button>
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('app').innerHTML = `<div class="error">Network error. Please try again.</div>`;
+  }
+}
+
+const code = getCode();
+if (code) loadDashboard(code); else renderLookup();
+</script>
+</body>
+</html>
