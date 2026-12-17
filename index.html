@@ -964,5 +964,35 @@
   document.querySelectorAll('.more-btn').forEach(function(b){b.addEventListener('click',function(){var l=b.parentNode.querySelector('.service-list');l.classList.toggle('open');b.textContent=l.classList.contains('open')?'Show fewer ↑':'Show all services ↓';});});
 })();
 </script>
+  <script>
+(function() {
+  function getParam(name) {
+    const p = new URLSearchParams(window.location.search);
+    return p.get(name);
+  }
+  const ref = getParam('ref');
+  if (ref) {
+    const code = ref.toUpperCase();
+    // Show a welcome banner
+    const banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#D4AF37;color:#0A1F44;text-align:center;font-weight:700;padding:12px;font-family:Poppins,Arial,sans-serif;font-size:14px;';
+    banner.innerHTML = 'You were invited by <b>' + code + '</b> - <a href="/love" style="color:#0A1F44;text-decoration:underline;">Join the Season of Love too!</a>';
+    document.body.prepend(banner);
+
+    // Save ref for 30 days so a later join still credits the referrer
+    try {
+      localStorage.setItem('hmv_ref_code', code);
+      localStorage.setItem('hmv_ref_expires', Date.now() + (30*24*60*60*1000));
+    } catch(e) {}
+
+    // Record the click (backend enforces 1-per-IP-per-hour, no duplicate spam)
+    fetch('/api/love-click', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ ref_code: code })
+    }).catch(function(){});
+  }
+})();
+  </script>
 </body>
 </html>
