@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Season of Love - Share, Click & Win | HMV</title>
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family: 'Poppins', 'Montserrat', Arial, sans-serif; background:#0A1F44; color:#fff; }
+  .wrap { max-width:640px; margin:0 auto; padding:24px 20px 60px; }
+  .logo-row { text-align:center; margin-bottom:10px; font-weight:800; color:#D4AF37; letter-spacing:2px; }
+  h1 { text-align:center; font-size:30px; color:#D4AF37; font-weight:800; line-height:1.2; margin-bottom:6px; }
+  .slogan { text-align:center; color:#fff; font-size:16px; opacity:.9; margin-bottom:22px; }
+  .gold-box { background:#D4AF37; color:#0A1F44; text-align:center; font-weight:700; padding:12px; border-radius:10px; margin-bottom:22px; }
+  .card { background:#102a5c; border:1px solid #D4AF37; border-radius:14px; padding:18px; margin-bottom:18px; }
+  .card h2 { color:#D4AF37; font-size:18px; margin-bottom:10px; }
+  .step { display:flex; gap:10px; margin-bottom:10px; font-size:14px; }
+  .step b { color:#D4AF37; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { border-bottom:1px solid rgba(212,175,55,.3); padding:8px 4px; text-align:left; }
+  th { color:#D4AF37; }
+  input, select { width:100%; padding:12px; margin-bottom:12px; border-radius:8px; border:none; font-size:15px; }
+  label { font-size:13px; opacity:.85; display:block; margin-bottom:4px; }
+  .btn { display:block; width:100%; background:#D4AF37; color:#0A1F44; font-weight:800; font-size:17px; padding:16px; border:none; border-radius:10px; text-align:center; cursor:pointer; text-decoration:none; }
+  .btn:active { opacity:.85; }
+  .share-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .share-row a, .share-row button { flex:1; min-width:120px; background:#fff; color:#0A1F44; font-weight:700; padding:12px; border-radius:8px; border:none; text-align:center; text-decoration:none; font-size:13px; }
+  #joinForm.hidden, #resultBox.hidden { display:none; }
+  #leaderboard li { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(212,175,55,.2); font-size:14px; }
+  .error { color:#ff8080; font-size:13px; margin-bottom:10px; }
+  .small { font-size:12px; opacity:.7; text-align:center; margin-top:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo-row">HMV &middot; HEALINGZION MANAGEMENT VENTURES</div>
+  <h1>SEASON OF LOVE<br>SHARE, CLICK &amp; WIN</h1>
+  <div class="slogan">Share Our Link. Every Click = Your Win!</div>
+  <div class="gold-box">healingzion.net</div>
+
+  <div class="card">
+    <h2>How It Works</h2>
+    <div class="step"><b>1.</b> Join and get your own personal link.</div>
+    <div class="step"><b>2.</b> Share it on WhatsApp, Facebook or Instagram.</div>
+    <div class="step"><b>3.</b> Friends click your link and visit healingzion.net.</div>
+    <div class="step"><b>4.</b> You earn points for clicks, follows, joins and hires.</div>
+    <div class="step"><b>5.</b> Climb the leaderboard and win real prizes!</div>
+  </div>
+
+  <div class="card">
+    <h2>Prizes</h2>
+    <table>
+      <tr><th>Level</th><th>You Need</th><th>Prize</th></tr>
+      <tr><td>1</td><td>1 Click</td><td>₦1,000 Airtime</td></tr>
+      <tr><td>2</td><td>5 Points</td><td>1GB Data</td></tr>
+      <tr><td>3</td><td>5 People Join</td><td>Free Consultation or Facial</td></tr>
+      <tr><td>4</td><td>1 Hire/Booking</td><td>Grand Prize Qualifier + ₦2,000 Airtime</td></tr>
+      <tr><td>Grand</td><td>Highest Points + Has Business</td><td>FREE Mini Website (1 Year Hosting)</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="joinCard">
+    <h2>Join Now</h2>
+    <div class="error" id="joinError"></div>
+    <form id="joinForm">
+      <label>Full Name</label>
+      <input type="text" id="f_name" required>
+      <label>WhatsApp Number</label>
+      <input type="tel" id="f_whatsapp" placeholder="0803xxxxxxx" required>
+      <label>Email (optional)</label>
+      <input type="email" id="f_email">
+      <label>Do you have a business?</label>
+      <select id="f_hasbiz">
+        <option value="0">No</option>
+        <option value="1">Yes</option>
+      </select>
+      <label>Business Name (if yes)</label>
+      <input type="text" id="f_bizname">
+      <button type="submit" class="btn">JOIN NOW</button>
+    </form>
+
+    <div id="resultBox" class="hidden">
+      <p style="margin-bottom:8px;">You're in! Your personal link:</p>
+      <div class="gold-box" id="myLink" style="word-break:break-all;"></div>
+      <div class="share-row">
+        <a id="waShare" href="#" target="_blank">Share WhatsApp</a>
+        <a id="fbShare" href="#" target="_blank">Share Facebook</a>
+        <button onclick="copyLink()">Copy Link</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Top 10 Leaderboard</h2>
+    <ul id="leaderboard"><li>Loading...</li></ul>
+  </div>
+
+  <div class="small">Campaign runs 20 Dec 2026 - 5 Jan 2027. Managing with Excellence.</div>
+</div>
+
+<script>
+function getRefFromUrl() {
+  const p = new URLSearchParams(window.location.search);
+  return (p.get('ref') || '').toUpperCase();
+}
+
+async function loadLeaderboard() {
+  try {
+    const res = await fetch('/api/love-leaderboard');
+    const data = await res.json();
+    const el = document.getElementById('leaderboard');
+    el.innerHTML = '';
+    if (!data.leaderboard || data.leaderboard.length === 0) {
+      el.innerHTML = '<li>Be the first to join!</li>';
+      return;
+    }
+    data.leaderboard.forEach((u, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>#${i+1} ${u.name}</span><span>${u.total_points} pts</span>`;
+      el.appendChild(li);
+    });
+  } catch(e) {}
+}
+
+function copyLink() {
+  const link = document.getElementById('myLink').innerText;
+  navigator.clipboard.writeText(link).then(() => alert('Link copied!'));
+}
+
+document.getElementById('joinForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('joinError');
+  errEl.textContent = '';
+  const payload = {
+    name: document.getElementById('f_name').value,
+    whatsapp: document.getElementById('f_whatsapp').value,
+    email: document.getElementById('f_email').value,
+    has_business: document.getElementById('f_hasbiz').value === '1',
+    business_name: document.getElementById('f_bizname').value,
+    ref: getRefFromUrl()
+  };
+  try {
+    const res = await fetch('/api/love-join', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data.success) {
+      errEl.textContent = data.error || 'Something went wrong.';
+      return;
+    }
+    document.getElementById('joinForm').classList.add('hidden');
+    document.getElementById('resultBox').classList.remove('hidden');
+    document.getElementById('myLink').textContent = data.personal_link;
+    const msg = encodeURIComponent(`Join HMV Season of Love and win real prizes! ${data.personal_link}`);
+    document.getElementById('waShare').href = `https://wa.me/?text=${msg}`;
+    document.getElementById('fbShare').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(data.personal_link)}`;
+    loadLeaderboard();
+  } catch (err) {
+    errEl.textContent = 'Network error. Please try again.';
+  }
+});
+
+loadLeaderboard();
+</script>
+</body>
+  </html>
